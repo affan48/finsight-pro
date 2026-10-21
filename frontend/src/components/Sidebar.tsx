@@ -15,6 +15,10 @@ import {
   Settings,
   ShieldCheck,
   Building2,
+  Sparkles,
+  ShieldAlert,
+  GitCompare,
+  MessageSquare,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -27,6 +31,15 @@ const navItems = [
     items: [
       { name: 'Dashboard', href: '/', icon: LayoutDashboard },
       { name: 'Chart of Accounts', href: '/accounts', icon: Layers },
+    ],
+  },
+  {
+    group: 'AI Intelligence',
+    items: [
+      { name: 'AI Insights', href: '/ai-insights', icon: Sparkles },
+      { name: 'Smart Audit', href: '/smart-audit', icon: ShieldAlert },
+      { name: 'Financial Twin', href: '/financial-twin', icon: GitCompare },
+      { name: 'Ask FinSight', href: '/ask-finsight', icon: MessageSquare },
     ],
   },
   {
@@ -120,8 +133,9 @@ export default function Sidebar({ companyName = 'Apex Technologies Inc.' }: Side
       <div className="p-4 border-t border-[#253E66] bg-[#101F37]/80 text-[11px] text-slate-400 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>Day 1 Production Core</span>
+          <span>Day 1 & 2 Core Live</span>
         </div>
+
         <span className="text-[10px] font-mono bg-slate-800 px-1.5 py-0.5 rounded text-slate-300">v1.0</span>
       </div>
     </aside>

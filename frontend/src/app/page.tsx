@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import { AccountTypeBadge, StatusBadge, PostableBadge } from '@/components/Badge';
 import { api } from '@/lib/api';
-import { DashboardSummary, AccountType } from '@/types/finance';
+import { DashboardSummary, AccountType, FinancialAnalysisSummaryReport } from '@/types/finance';
 import {
   Layers,
   TrendingUp,
@@ -22,10 +22,14 @@ import {
   Scale,
   Sparkles,
   ShieldAlert,
+  Percent,
+  Activity,
+  FileSpreadsheet,
 } from 'lucide-react';
 
 export default function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [analysis, setAnalysis] = useState<FinancialAnalysisSummaryReport | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -33,8 +37,12 @@ export default function DashboardPage() {
   const loadData = async () => {
     try {
       setError(null);
-      const data = await api.getDashboardSummary();
-      setSummary(data);
+      const [dashData, analysisData] = await Promise.all([
+        api.getDashboardSummary(),
+        api.getFinancialAnalysisSummary().catch(() => null),
+      ]);
+      setSummary(dashData);
+      setAnalysis(analysisData);
     } catch (err: any) {
       setError(err.message || 'Failed to connect to backend server');
     } finally {
@@ -148,6 +156,97 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
+        {/* Live Accounting Financial KPIs & Statements (Day 3 & 4) */}
+        {analysis && (
+          <div className="bg-white rounded-xl border border-[#E6EBF2] p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6EBF2]">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                  Live Accounting Metrics
+                </span>
+                <h3 className="text-base font-bold text-[#172C4D] mt-1">
+                  Executive Financial Health & Statement Summary
+                </h3>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/trial-balance"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#E6EBF2] bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors"
+                >
+                  Trial Balance
+                </Link>
+                <Link
+                  href="/income-statement"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#E6EBF2] bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors"
+                >
+                  Income Statement
+                </Link>
+                <Link
+                  href="/balance-sheet"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#E6EBF2] bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors"
+                >
+                  Balance Sheet
+                </Link>
+                <Link
+                  href="/analysis"
+                  className="px-3 py-1.5 rounded-lg bg-[#172C4D] text-white text-xs font-semibold hover:bg-[#11223C] flex items-center gap-1 shadow-sm transition-all"
+                >
+                  <span>Ratio & Trend Analysis</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="p-3.5 rounded-lg bg-slate-50/70 border border-[#E6EBF2] space-y-1">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Operating Revenue
+                </span>
+                <div className="text-lg font-bold text-slate-900">
+                  ${Number(analysis.kpis.total_revenue).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </div>
+                <div className="text-[10px] text-slate-400">Total Nominal Revenue</div>
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-slate-50/70 border border-[#E6EBF2] space-y-1">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Total Expenses
+                </span>
+                <div className="text-lg font-bold text-slate-900">
+                  ${Number(analysis.kpis.total_expenses).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </div>
+                <div className="text-[10px] text-slate-400">COGS & Operating Expenses</div>
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-slate-50/70 border border-[#E6EBF2] space-y-1">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Net Profit / (Loss)
+                </span>
+                <div
+                  className={`text-lg font-bold ${
+                    analysis.kpis.net_income >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                  }`}
+                >
+                  ${Number(analysis.kpis.net_income).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </div>
+                <div className="text-[10px] font-semibold text-slate-500">
+                  {analysis.kpis.profit_margin !== null ? `${analysis.kpis.profit_margin}% Margin` : '0.00% Margin'}
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-slate-50/70 border border-[#E6EBF2] space-y-1">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Total Assets
+                </span>
+                <div className="text-lg font-bold text-[#172C4D]">
+                  ${Number(analysis.kpis.total_assets).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </div>
+                <div className="text-[10px] text-slate-400">Statement of Financial Position</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 4 Core Financial KPI Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -405,9 +504,10 @@ export default function DashboardPage() {
                 className="w-full py-2.5 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
               >
                 <BookOpen className="w-3.5 h-3.5 text-slate-600" />
-                <span>Inspect Journal Models (Day 2 Prep)</span>
+                <span>Open General Journal</span>
               </Link>
             </div>
+
           </div>
         </div>
       </main>

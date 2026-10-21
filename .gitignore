@@ -19,3 +19,15 @@ frontend/out/
 Thumbs.db
 .DS_Store
 
+# Python virtual environment
+.venv/
+backend/.venv/
+.venv/
+
+# Environment files with secrets
+*.env
+*.env.*
+
+Thumbs.db
+.DS_Store
+

@@ -3,8 +3,8 @@ from decimal import Decimal
 from fastapi.testclient import TestClient
 from app.main import app
 
-def test_full_day2_e2e_accounting_workflow():
-    client = TestClient(app)
+def test_full_day2_e2e_accounting_workflow(client: TestClient):
+
 
     # 1. Get current company
     company_res = client.get("/api/v1/companies/current")

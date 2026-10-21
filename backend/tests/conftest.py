@@ -11,14 +11,20 @@ from app.main import app
 from app.models.company import Company
 from app.models.account import Account, AccountType
 
-# Connect to the local PostgreSQL database for testing
+# Connect to the isolated dedicated PostgreSQL database for testing
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL",
-    settings.DATABASE_URL
+    settings.DATABASE_URL.replace("/finsight_pro", "/finsight_pro_test")
 )
 
 engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, expire_on_commit=False)
+TestingSessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine,
+    expire_on_commit=False
+)
+
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_tables():
@@ -36,6 +42,7 @@ def db_session() -> Generator[Session, None, None]:
     session.close()
     transaction.rollback()
     connection.close()
+
 
 @pytest.fixture
 def client(db_session: Session) -> Generator[TestClient, None, None]:
